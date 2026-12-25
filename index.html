@@ -1,0 +1,971 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ARK: Survival Ascended — Krilion Daily Quiz</title>
+  <style>
+    :root {
+      --bg: #070c13;
+      --panel: #0f1824;
+      --panel-2: #162233;
+      --border: #253954;
+      --text: #eef5ff;
+      --muted: #93a9c7;
+      --accent: #22d3ee;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #eab308;
+
+      --rarity-primitive: #b8c4d0;
+      --rarity-ramshackle: #5ec269;
+      --rarity-apprentice: #4da6ff;
+      --rarity-journeyman: #c084fc;
+      --rarity-mastercraft: #fb923c;
+      --rarity-ascendant: #22d3ee;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #122640 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    h1 { margin: 8px 0 4px; font-size: 25px; }
+    .sub { margin: 0; color: var(--muted); font-size: 13px; }
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-width: 78px;
+      text-align: center;
+    }
+    .stat-box b { color: var(--text); font-size: 15px; display: block; margin-top: 2px; }
+
+    .timer-wrap {
+      margin-bottom: 16px;
+    }
+    .timer-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .timer-bar {
+      width: 100%;
+      height: 10px;
+      background: #080e17;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), #3b82f6);
+      transition: width 0.25s linear, background 0.25s ease;
+    }
+    .timer-fill.low {
+      background: linear-gradient(90deg, #f97316, #ef4444);
+    }
+
+    .clue {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .clue-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    .clue-text { margin: 0; font-size: 21px; line-height: 1.4; }
+
+    .row { display: flex; gap: 10px; margin-bottom: 12px; }
+    input {
+      flex: 1;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #080e17;
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    button {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #041018;
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.09); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    .did-you-mean {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      color: #fef08a;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .did-you-mean.show { display: flex; }
+
+    /* Krilion-style reveal card */
+    .reveal-card {
+      display: none;
+      padding: 16px 18px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 2px solid var(--border);
+      background: var(--panel-2);
+      animation: popIn 0.28s ease-out;
+    }
+    .reveal-card.show { display: block; }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    .reveal-card.tier-primitive { border-color: var(--rarity-primitive); background: rgba(184, 196, 208, 0.10); }
+    .reveal-card.tier-ramshackle { border-color: var(--rarity-ramshackle); background: rgba(94, 194, 105, 0.12); }
+    .reveal-card.tier-apprentice { border-color: var(--rarity-apprentice); background: rgba(77, 166, 255, 0.13); }
+    .reveal-card.tier-journeyman { border-color: var(--rarity-journeyman); background: rgba(192, 132, 252, 0.14); }
+    .reveal-card.tier-mastercraft { border-color: var(--rarity-mastercraft); background: rgba(251, 146, 60, 0.15); }
+    .reveal-card.tier-ascendant { border-color: var(--rarity-ascendant); background: rgba(34, 211, 238, 0.16); box-shadow: 0 0 24px rgba(34, 211, 238, 0.22); }
+    .reveal-card.bad { border-color: var(--bad); background: rgba(239, 68, 68, 0.14); }
+
+    .reveal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .reveal-name { font-size: 20px; font-weight: 800; }
+    .reveal-pts { font-size: 16px; font-weight: 800; color: var(--accent); }
+
+    .rarity-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid currentColor;
+      vertical-align: middle;
+    }
+    .r-primitive { color: var(--rarity-primitive); background: rgba(184, 196, 208, 0.12); }
+    .r-ramshackle { color: var(--rarity-ramshackle); background: rgba(94, 194, 105, 0.12); }
+    .r-apprentice { color: var(--rarity-apprentice); background: rgba(77, 166, 255, 0.12); }
+    .r-journeyman { color: var(--rarity-journeyman); background: rgba(192, 132, 252, 0.12); }
+    .r-mastercraft { color: var(--rarity-mastercraft); background: rgba(251, 146, 60, 0.12); }
+    .r-ascendant { color: var(--rarity-ascendant); background: rgba(34, 211, 238, 0.14); }
+
+    .round-answers {
+      display: none;
+      background: #0b131e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .round-answers.show { display: block; }
+    .round-answers h4 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .ans-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .ans-item {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .ans-item.picked {
+      border-color: var(--ok);
+      background: rgba(34, 197, 94, 0.18);
+    }
+
+    .history {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .history h3 { margin: 0 0 10px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .end { display: none; padding: 14px 0; }
+    .end.show { display: block; }
+    .summary-header { text-align: center; margin-bottom: 20px; }
+    .summary-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .summary-card h4 { margin: 0 0 6px; font-size: 15px; }
+    .summary-card p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <span class="badge">ARK: Survival Ascended • Krilion Edition</span>
+        <h1>ARK Krilion Challenge</h1>
+        <p class="sub">30s timer • ARK rarity tiers • Edit <code>DAILY_QUESTIONS</code> to update daily.</p>
+      </div>
+      <div class="stats">
+        <div class="stat-box">Question<b id="qNum">1/8</b></div>
+        <div class="stat-box">Score<b id="score">0</b></div>
+        <div class="stat-box">Streak<b id="streak">0</b></div>
+      </div>
+    </div>
+
+    <div id="game">
+      <div class="timer-wrap">
+        <div class="timer-head">
+          <span>Time Remaining</span>
+          <span id="timerText">30s</span>
+        </div>
+        <div class="timer-bar">
+          <div class="timer-fill" id="timerFill"></div>
+        </div>
+      </div>
+
+      <div class="clue">
+        <div class="clue-meta">
+          <span id="qCategory">Category</span>
+          <span id="poolCount">Valid answers: 0</span>
+        </div>
+        <p class="clue-text" id="clueText"></p>
+      </div>
+
+      <div class="row">
+        <input id="guessInput" type="text" placeholder="Type your ARK answer..." autocomplete="off" />
+        <button class="primary" id="submitBtn">Submit</button>
+      </div>
+
+      <div class="did-you-mean" id="dymBox">
+        <span id="dymText">Did you mean ...?</span>
+        <div style="display:flex; gap:8px;">
+          <button class="primary" id="dymYes">Yes, submit it</button>
+          <button id="dymNo">No</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="hintBtn">Rarity Hint</button>
+        <button id="skipBtn">Skip / Reveal</button>
+        <button id="nextBtn" style="display:none;">Next Question →</button>
+      </div>
+
+      <div class="reveal-card" id="revealCard"></div>
+
+      <div class="round-answers" id="roundAnswers">
+        <h4>All Valid Answers (Highest Rarity First)</h4>
+        <div class="ans-grid" id="roundAnsGrid"></div>
+      </div>
+
+      <div class="history">
+        <h3>Your Picks This Run</h3>
+        <div class="chips" id="historyChips"><span style="color:var(--muted); font-size:13px;">No answers yet.</span></div>
+      </div>
+    </div>
+
+    <div class="end" id="endScreen">
+      <div class="summary-header">
+        <h2 id="endTitle">Run Complete!</h2>
+        <p id="finalSummary" style="font-size:18px; margin:8px 0 16px; color:var(--muted);"></p>
+        <button class="primary" id="restartBtn">Play Again</button>
+      </div>
+      <div id="endBreakdown"></div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTION_TIME = 30;
+
+    const RARITY_ORDER = {
+      Ascendant: 6,
+      Mastercraft: 5,
+      Journeyman: 4,
+      Apprentice: 3,
+      Ramshackle: 2,
+      Primitive: 1
+    };
+
+    const RARITY_POINTS = {
+      Primitive: 50,
+      Ramshackle: 75,
+      Apprentice: 100,
+      Journeyman: 130,
+      Mastercraft: 170,
+      Ascendant: 220
+    };
+
+    // =========================================================================
+    // DAILY QUESTIONS — Edit this list whenever you want new daily questions!
+    // Rarities: Primitive, Ramshackle, Apprentice, Journeyman, Mastercraft, Ascendant
+    // =========================================================================
+    const DAILY_QUESTIONS = [
+      {
+        category: "PvP & Riders",
+        prompt: "Name a creature that can damage a player while mounted.",
+        answers: [
+          { name: "Microraptor", rarity: "Ascendant" },
+          { name: "Purlovia", rarity: "Mastercraft" },
+          { name: "Wyvern", rarity: "Journeyman" },
+          { name: "Dimorphodon", rarity: "Apprentice" },
+          { name: "Therizinosaurus", rarity: "Mastercraft" },
+          { name: "Arthropluera", rarity: "Journeyman" },
+          { name: "Kaprosuchus", rarity: "Apprentice" },
+          { name: "Velonasaur", rarity: "Journeyman" },
+          { name: "Thylacoleo", rarity: "Mastercraft" },
+          { name: "Bloodstalker", rarity: "Ascendant" },
+          { name: "Karkinos", rarity: "Ascendant" },
+          { name: "Jellyfish", rarity: "Apprentice", aliases: ["cnidaria"] },
+          { name: "Baryonyx", rarity: "Ramshackle" },
+          { name: "Yutyrannus", rarity: "Ramshackle" }
+        ]
+      },
+      {
+        category: "Breeding & Kibble",
+        prompt: "Name a creature with a Large Egg.",
+        answers: [
+          { name: "Allosaurus", rarity: "Apprentice" },
+          { name: "Argentavis", rarity: "Primitive" },
+          { name: "Megalania", rarity: "Journeyman" },
+          { name: "Megalosaurus", rarity: "Mastercraft" },
+          { name: "Moschops", rarity: "Primitive" },
+          { name: "Snow Owl", rarity: "Journeyman" },
+          { name: "Spino", rarity: "Apprentice" },
+          { name: "Superior Maewing", rarity: "Ascendant", aliases: ["maewing"] },
+          { name: "Tapejara", rarity: "Ramshackle" },
+          { name: "Titanoboa", rarity: "Ramshackle" },
+          { name: "Tropeognathus", rarity: "Mastercraft" }
+        ]
+      },
+      {
+        category: "Progression & Saddles",
+        prompt: "Name a saddle that can be unlocked above level 60.",
+        answers: [
+          { name: "Castoroides Saddle", rarity: "Primitive", aliases: ["castoroides"] },
+          { name: "Snow Owl Saddle", rarity: "Primitive", aliases: ["snow owl"] },
+          { name: "Argentavis Saddle", rarity: "Primitive", aliases: ["argentavis"] },
+          { name: "Bronto Saddle", rarity: "Primitive", aliases: ["bronto"] },
+          { name: "Dodo Cultivator Bit", rarity: "Ramshackle" },
+          { name: "Plesiosaur Saddle", rarity: "Primitive", aliases: ["plesiosaur"] },
+          { name: "Karkinos Saddle", rarity: "Apprentice", aliases: ["karkinos"] },
+          { name: "Lumina Saddle", rarity: "Apprentice", aliases: ["lumina"] },
+          { name: "Malwyn Saddle", rarity: "Apprentice", aliases: ["malwyn"] },
+          { name: "Palaeoctopus Saddle", rarity: "Apprentice", aliases: ["palaeoctopus"] },
+          { name: "Tropeognathus Saddle", rarity: "Apprentice", aliases: ["tropeognathus"] },
+          { name: "Umbra Saddle", rarity: "Apprentice", aliases: ["umbra"] },
+          { name: "Boaratos Saddle", rarity: "Apprentice", aliases: ["boaratos"] },
+          { name: "Managarmr Saddle", rarity: "Apprentice", aliases: ["managarmr"] },
+          { name: "Allosaurus Saddle", rarity: "Apprentice", aliases: ["allosaurus"] },
+          { name: "Conca Saddle", rarity: "Apprentice", aliases: ["conca"] },
+          { name: "Khoron Saddle", rarity: "Apprentice", aliases: ["khoron"] },
+          { name: "Gigantoraptor Saddle", rarity: "Journeyman", aliases: ["gigantoraptor"] },
+          { name: "Therizinosaurus Saddle", rarity: "Journeyman", aliases: ["therizinosaurus"] },
+          { name: "Fasolasuchus Saddle", rarity: "Journeyman", aliases: ["fasolasuchus"] },
+          { name: "Rock Golem Saddle", rarity: "Journeyman", aliases: ["rock golem"] },
+          { name: "Spino Saddle", rarity: "Journeyman", aliases: ["spino"] },
+          { name: "Megalania Saddle", rarity: "Journeyman", aliases: ["megalania"] },
+          { name: "Andrewsarchus Saddle", rarity: "Journeyman", aliases: ["andrewsarchus"] },
+          { name: "Cerberax Saddle", rarity: "Journeyman", aliases: ["cerberax"] },
+          { name: "Deinosuchus Saddle", rarity: "Journeyman", aliases: ["deinosuchus"] },
+          { name: "Desmodus Saddle", rarity: "Journeyman", aliases: ["desmodus"] },
+          { name: "Ossidon Saddle", rarity: "Journeyman", aliases: ["ossidon"] },
+          { name: "Rex Saddle", rarity: "Journeyman", aliases: ["rex"] },
+          { name: "Rock Drake Saddle", rarity: "Mastercraft", aliases: ["rock drake"] },
+          { name: "Dakosaurus Saddle", rarity: "Mastercraft", aliases: ["dakosaurus"] },
+          { name: "Quetz Saddle", rarity: "Mastercraft", aliases: ["quetz", "quetzal"] },
+          { name: "Acro Saddle", rarity: "Mastercraft", aliases: ["acro", "acrocanthosaurus"] },
+          { name: "Mosasaur Saddle", rarity: "Mastercraft", aliases: ["mosasaur", "mosasaurus"] },
+          { name: "Yutyrannus Saddle", rarity: "Mastercraft", aliases: ["yutyrannus"] },
+          { name: "Bronto Platform Saddle", rarity: "Mastercraft" },
+          { name: "Plesiosaur Platform Saddle", rarity: "Mastercraft" },
+          { name: "Aureliax Saddle", rarity: "Mastercraft", aliases: ["aureliax"] },
+          { name: "Basilisk Saddle", rarity: "Mastercraft", aliases: ["basilisk"] },
+          { name: "Deinotherium Saddle", rarity: "Mastercraft", aliases: ["deinotherium"] },
+          { name: "Mosasaurus Tek Saddle", rarity: "Ascendant", aliases: ["tek saddle"] },
+          { name: "Dakosaurus Platform Saddle", rarity: "Ascendant" },
+          { name: "Dodo Decimation Bit", rarity: "Ascendant" },
+          { name: "Rhyniognatha Saddle", rarity: "Ascendant", aliases: ["rhyniognatha"] },
+          { name: "Helicoprion Saddle", rarity: "Ascendant", aliases: ["helicoprion"] },
+          { name: "Tusoteuthis Saddle", rarity: "Ascendant", aliases: ["tusoteuthis"] },
+          { name: "Mosasaurus Platform Saddle", rarity: "Ascendant" },
+          { name: "Magmasaur Saddle", rarity: "Ascendant", aliases: ["magmasaur"] },
+          { name: "Carcharrow Saddle", rarity: "Ascendant", aliases: ["carcharo", "carcharodontosaurus"] },
+          { name: "Giganotosaurus Saddle", rarity: "Ascendant", aliases: ["giga", "giganotosaurus"] },
+          { name: "Quetzal Platform Saddle", rarity: "Ascendant" },
+          { name: "Shastasaurus Submarine Saddle", rarity: "Ascendant", aliases: ["shastasaurus"] },
+          { name: "Titanosaur Platform Saddle", rarity: "Ascendant" },
+          { name: "Astrodelphis Starwing Saddle", rarity: "Ascendant", aliases: ["astrodelphis"] }
+        ]
+      },
+      {
+        category: "Exploration & Maps",
+        prompt: "Name a biome in ARK.",
+        answers: [
+          "Arctic", "Badlands", "Beach", "Bio-Luminescent Chamber", "Bog", "Boreal Forest",
+          "Canyon", "Cave", "Chasm", "Desert Dome", "Dunes", "Fertile Chamber", "Floating Island",
+          "Forbidden Zone", "Grassland", "High Desert", "Island", "Jungle", "Lava", "Lunar",
+          "Low Desert", "Molten Element Chamber", "Mountain", "Oasis", "Ocean", "Redwood Forest",
+          "River", "Sanctuary", "Snow", "Snow Dome", "Sulfur Field", "Sunken Forest", "Swamp",
+          "The Surface", "Trench", "Tundra", "Underworld", "Underwater", "Volcanic", "Wasteland",
+          "Wyvern Trench"
+        ].map((name, i) => ({
+          name,
+          rarity: i < 8 ? "Primitive" : i < 16 ? "Ramshackle" : i < 24 ? "Apprentice" : i < 32 ? "Journeyman" : i < 37 ? "Mastercraft" : "Ascendant"
+        }))
+      },
+      {
+        category: "Taxonomy",
+        prompt: "Name a mammal in ARK.",
+        answers: [
+          "Andrewsarchus", "Armadoggo", "Basilosaurus", "Bison", "Castoroides", "Cat",
+          "Chalicotherium", "Daeodon", "Deinotherium", "Desmodus", "Dinopithecus", "Dire Bear",
+          "Dire Polar Bear", "Direwolf", "Doedicurus", "Equus", "Gigantopithecus", "Human",
+          "Hyaenodon", "Jerboa", "Mammoth", "Megaloceros", "Megatherium", "Mesopithecus",
+          "Monodon", "Onyc", "Otter", "Ovis", "Paraceratherium", "Phiomia", "Polar Bear",
+          "Procoptodon", "Roll Rat", "Sabertooth", "Thylacoleo", "Woolly Rhino",
+          "Astrocetus", "Astrodelphis", "Boaratos", "Bulbdog", "Burrowbuck", "Cerberax",
+          "Dreadmare", "Elderclaw", "Fenrir", "Ferox", "Gacha", "Gigadesmodus", "Griffin",
+          "Kirayli", "Maewing", "Malwyn", "Managarmr", "Minotaur", "Nameless", "Ossidon",
+          "Pyromane", "Qilin", "Ravager", "Shadowmane", "Shinehorn", "Solwyn", "Unicorn",
+          "Veilwyn", "Yeti"
+        ].map((name, i) => ({
+          name,
+          rarity: i < 12 ? "Primitive" : i < 24 ? "Ramshackle" : i < 36 ? "Apprentice" : i < 48 ? "Journeyman" : i < 58 ? "Mastercraft" : "Ascendant"
+        }))
+      },
+      {
+        category: "Survival & Consumables",
+        prompt: "Name an item you can consume, but not drink.",
+        answers: [
+          "Aggeravic Mushroom", "Amarberry", "Ambergris", "Aquatic Mushroom", "Archelon Algae",
+          "Ascerbic Mushroom", "Auric Mushroom", "Azulberry", "Basic Kibble", "Battle Tartare",
+          "Bio Toxin", "Bug Repellant", "Cactus Sap", "Cianberry", "Citronal", "Cooked Fish Meat",
+          "Cooked Lamb Chop", "Cooked Meat", "Cooked Meat Jerky", "Cooked Prime Fish Meat",
+          "Cooked Prime Meat", "Cooked Supreme Fish Meat", "Corrupted Nodule", "Creature Eggs",
+          "Crop & Berry Seeds", "Cucumis", "Custom Food Recipe", "Enduro Stew",
+          "Exceptional Kibble", "Extraordinary Kibble", "Feces", "Focal Chili", "Fria Curry",
+          "Giant Bee Honey", "Lazarus Chowder", "Longrass", "Magenberry", "Mejoberry",
+          "Nameless Venom", "Narcoberry", "Narcotic", "Organic Polymer", "Oryraise",
+          "Prime Meat Jerky", "Rare Flower", "Rare Mushroom", "Raw Fish Meat", "Raw Meat",
+          "Raw Mutton", "Raw Prime Fish Meat", "Raw Prime Meat", "Raw Supreme Fish Meat",
+          "Reaper Pheromone Gland", "Regular Kibble", "Rockarrot", "Savoroot",
+          "Shadow Steak Saute", "Simple Kibble", "Spoiled Meat", "Stimberry", "Stimulant",
+          "Superior Kibble", "Sweet Vegetable Cake", "Tintoberry", "Verdberry"
+        ].map((name, i) => ({
+          name,
+          rarity: i < 12 ? "Primitive" : i < 24 ? "Ramshackle" : i < 36 ? "Apprentice" : i < 48 ? "Journeyman" : i < 58 ? "Mastercraft" : "Ascendant"
+        }))
+      },
+      {
+        category: "Mechanics",
+        prompt: "Name a creature that can spit.",
+        answers: [
+          { name: "Allosaurus", rarity: "Ramshackle" },
+          { name: "Araneo", rarity: "Apprentice" },
+          { name: "Arthropluera", rarity: "Journeyman" },
+          { name: "Basilisk", rarity: "Ascendant" },
+          { name: "Carcharodontosaurus", rarity: "Mastercraft" },
+          { name: "Carnotaurus", rarity: "Primitive" },
+          { name: "Daeodon", rarity: "Apprentice" },
+          { name: "Dilophosaurus", rarity: "Primitive" },
+          { name: "Direwolf", rarity: "Ramshackle" },
+          { name: "Fasolasuchus", rarity: "Journeyman" },
+          { name: "Giganotosaurus", rarity: "Ascendant" },
+          { name: "Kaprosuchus", rarity: "Apprentice" },
+          { name: "Magmasaur", rarity: "Ascendant" },
+          { name: "Megalosaurus", rarity: "Journeyman" },
+          { name: "Poison Wyvern", rarity: "Mastercraft" },
+          { name: "Ravager", rarity: "Apprentice" },
+          { name: "Rex", rarity: "Journeyman" },
+          { name: "Spinosaurus", rarity: "Mastercraft" },
+          { name: "Thylacoleo", rarity: "Mastercraft" },
+          { name: "Yutyrannus", rarity: "Journeyman" },
+          { name: "Zuffin", rarity: "Ascendant" }
+        ]
+      },
+      {
+        category: "Crafting & Tek",
+        prompt: "Name an item that costs more than 200 metal.",
+        answers: [
+          { name: "Tek Cloning Chamber", rarity: "Ascendant" },
+          { name: "Tek Forcefield", rarity: "Ascendant" },
+          { name: "Tek Replicator", rarity: "Ascendant" },
+          { name: "Unassembled TEK Hover Skiff", rarity: "Ascendant", aliases: ["tek hover skiff", "hover skiff"] },
+          { name: "Titanosaur Platform Saddle", rarity: "Ascendant" },
+          { name: "Industrial Grinder", rarity: "Mastercraft" },
+          { name: "Industrial Forge", rarity: "Mastercraft" },
+          { name: "Tek Transmitter", rarity: "Mastercraft" },
+          { name: "Behemoth Tek Gateway", rarity: "Mastercraft" },
+          { name: "Metal Behemoth Gateway", rarity: "Journeyman" },
+          { name: "Industrial Cooker", rarity: "Journeyman" },
+          { name: "Metal Ocean Platform", rarity: "Journeyman" },
+          { name: "Medium Tek Teleporter", rarity: "Journeyman" },
+          { name: "Motorboat", rarity: "Apprentice" },
+          { name: "Large Elevator Platform", rarity: "Apprentice" },
+          { name: "Astrocetus Tek Saddle", rarity: "Journeyman" },
+          { name: "Gigadesmodus Saddle", rarity: "Apprentice" },
+          { name: "Heavy Auto Turret", rarity: "Apprentice" },
+          { name: "Vault", rarity: "Ramshackle" },
+          { name: "Tek Rifle", rarity: "Apprentice" },
+          { name: "Medium Elevator Platform", rarity: "Ramshackle" },
+          { name: "Mosasaur Saddle", rarity: "Ramshackle" },
+          { name: "Small Tek Teleporter", rarity: "Ramshackle" },
+          { name: "Chemistry Bench", rarity: "Primitive" }
+        ]
+      }
+    ];
+
+    let qIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let timeLeft = QUESTION_TIME;
+    let timerId = null;
+    let answered = false;
+    let pendingSuggestion = null;
+    let runLog = [];
+
+    const qNum = document.getElementById("qNum");
+    const scoreEl = document.getElementById("score");
+    const streakEl = document.getElementById("streak");
+    const timerText = document.getElementById("timerText");
+    const timerFill = document.getElementById("timerFill");
+    const qCategory = document.getElementById("qCategory");
+    const poolCount = document.getElementById("poolCount");
+    const clueText = document.getElementById("clueText");
+    const guessInput = document.getElementById("guessInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const skipBtn = document.getElementById("skipBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const dymBox = document.getElementById("dymBox");
+    const dymText = document.getElementById("dymText");
+    const dymYes = document.getElementById("dymYes");
+    const dymNo = document.getElementById("dymNo");
+    const revealCard = document.getElementById("revealCard");
+    const roundAnswers = document.getElementById("roundAnswers");
+    const roundAnsGrid = document.getElementById("roundAnsGrid");
+    const historyChips = document.getElementById("historyChips");
+    const gameEl = document.getElementById("game");
+    const endEl = document.getElementById("endScreen");
+    const endTitle = document.getElementById("endTitle");
+    const finalSummary = document.getElementById("finalSummary");
+    const endBreakdown = document.getElementById("endBreakdown");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function norm(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/\(.*?\)/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function rarityClass(rarity) {
+      return "r-" + String(rarity || "primitive").toLowerCase();
+    }
+
+    function updateStats() {
+      qNum.textContent = `${Math.min(qIndex + 1, DAILY_QUESTIONS.length)}/${DAILY_QUESTIONS.length}`;
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeft = QUESTION_TIME;
+      timerText.textContent = `${timeLeft}s`;
+      timerFill.style.width = "100%";
+      timerFill.classList.remove("low");
+
+      timerId = setInterval(() => {
+        if (answered) {
+          stopTimer();
+          return;
+        }
+        timeLeft -= 1;
+        timerText.textContent = `${Math.max(0, timeLeft)}s`;
+        const pct = Math.max(0, (timeLeft / QUESTION_TIME) * 100);
+        timerFill.style.width = `${pct}%`;
+        if (timeLeft <= 8) timerFill.classList.add("low");
+        if (timeLeft <= 0) {
+          stopTimer();
+          failRound("Time's up!");
+        }
+      }, 1000);
+    }
+
+    function findMatch(input, question) {
+      const target = norm(input);
+      if (!target) return null;
+      for (const ans of question.answers) {
+        const candidates = [ans.name, ...(ans.aliases || [])].map(norm);
+        if (candidates.includes(target)) return ans;
+      }
+      return null;
+    }
+
+    function findClosestSuggestion(input, question) {
+      const target = norm(input);
+      if (!target || target.length < 3) return null;
+      let best = null;
+      let bestDist = Infinity;
+      for (const ans of question.answers) {
+        const candidates = [ans.name, ...(ans.aliases || [])];
+        for (const c of candidates) {
+          const cn = norm(c);
+          const dist = levenshtein(target, cn);
+          const maxAllowed = Math.max(2, Math.floor(cn.length * 0.35));
+          if (dist <= maxAllowed && dist < bestDist) {
+            bestDist = dist;
+            best = ans;
+          }
+        }
+      }
+      return best;
+    }
+
+    function showAllAnswers(pickedName) {
+      const q = DAILY_QUESTIONS[qIndex];
+      const sorted = [...q.answers].sort((a, b) => (RARITY_ORDER[b.rarity] || 0) - (RARITY_ORDER[a.rarity] || 0));
+      roundAnsGrid.innerHTML = sorted.map(a => {
+        const isPicked = pickedName && norm(a.name) === norm(pickedName);
+        return `<span class="ans-item ${isPicked ? "picked" : ""}">${a.name} <span class="rarity-pill ${rarityClass(a.rarity)}" style="font-size:9px; padding:1px 6px;">${a.rarity}</span></span>`;
+      }).join("");
+      roundAnswers.classList.add("show");
+    }
+
+    function loadQuestion() {
+      answered = false;
+      pendingSuggestion = null;
+      dymBox.classList.remove("show");
+      revealCard.className = "reveal-card";
+      revealCard.innerHTML = "";
+      roundAnswers.classList.remove("show");
+      roundAnsGrid.innerHTML = "";
+      nextBtn.style.display = "none";
+      submitBtn.disabled = false;
+      skipBtn.disabled = false;
+      hintBtn.disabled = false;
+      guessInput.disabled = false;
+      guessInput.value = "";
+
+      const q = DAILY_QUESTIONS[qIndex];
+      qCategory.textContent = q.category || "ARK Trivia";
+      poolCount.textContent = `Valid answers: ${q.answers.length}`;
+      clueText.textContent = q.prompt;
+      updateStats();
+      startTimer();
+      guessInput.focus();
+    }
+
+    function finishRound(pickedName) {
+      answered = true;
+      stopTimer();
+      dymBox.classList.remove("show");
+      submitBtn.disabled = true;
+      skipBtn.disabled = true;
+      hintBtn.disabled = true;
+      guessInput.disabled = true;
+      nextBtn.textContent = (qIndex === DAILY_QUESTIONS.length - 1) ? "View Results →" : "Next Question →";
+      nextBtn.style.display = "inline-block";
+      showAllAnswers(pickedName);
+      updateStats();
+    }
+
+    function acceptAnswer(ans) {
+      const basePts = RARITY_POINTS[ans.rarity] || 100;
+      const timeBonus = Math.round(timeLeft * 2);
+      const totalPts = basePts + timeBonus;
+
+      score += totalPts;
+      streak += 1;
+      if (streak > bestStreak) bestStreak = streak;
+
+      runLog.push({
+        q: DAILY_QUESTIONS[qIndex].prompt,
+        picked: ans.name,
+        rarity: ans.rarity,
+        pts: totalPts,
+        ok: true,
+        ascendants: DAILY_QUESTIONS[qIndex].answers.filter(a => a.rarity === "Ascendant").map(a => a.name)
+      });
+
+      const tierCls = "tier-" + String(ans.rarity || "primitive").toLowerCase();
+      revealCard.className = `reveal-card show ${tierCls}`;
+      revealCard.innerHTML = `
+        <div class="reveal-top">
+          <div class="reveal-name">${ans.name} <span class="rarity-pill ${rarityClass(ans.rarity)}">${ans.rarity}</span></div>
+          <div class="reveal-pts">+${totalPts} pts</div>
+        </div>
+        <div style="font-size:13px; color:var(--muted);">Base: ${basePts} pts • Speed bonus: +${timeBonus} pts (${timeLeft}s left)</div>
+      `;
+
+      if (historyChips.querySelector("span")) historyChips.innerHTML = "";
+      const chip = document.createElement("div");
+      chip.className = "chip";
+      chip.innerHTML = `Q${qIndex + 1}: <b>${ans.name}</b> <span class="rarity-pill ${rarityClass(ans.rarity)}">${ans.rarity}</span>`;
+      historyChips.appendChild(chip);
+
+      finishRound(ans.name);
+    }
+
+    function failRound(reason) {
+      streak = 0;
+
+      runLog.push({
+        q: DAILY_QUESTIONS[qIndex].prompt,
+        picked: null,
+        rarity: null,
+        pts: 0,
+        ok: false,
+        reason,
+        ascendants: DAILY_QUESTIONS[qIndex].answers.filter(a => a.rarity === "Ascendant").map(a => a.name)
+      });
+
+      const asc = DAILY_QUESTIONS[qIndex].answers.filter(a => a.rarity === "Ascendant").slice(0, 3).map(a => a.name).join(", ");
+      revealCard.className = "reveal-card show bad";
+      revealCard.innerHTML = `
+        <div class="reveal-top">
+          <div class="reveal-name">${reason}</div>
+          <div class="reveal-pts" style="color:#fca5a5;">0 pts</div>
+        </div>
+        <div style="font-size:13px; color:#fecaca;">Ascendant picks included: <b>${asc || "See list below"}</b></div>
+      `;
+
+      finishRound(null);
+    }
+
+    function handleSubmit() {
+      if (answered) return;
+      const val = guessInput.value.trim();
+      if (!val) return;
+
+      const q = DAILY_QUESTIONS[qIndex];
+      const exact = findMatch(val, q);
+      if (exact) {
+        acceptAnswer(exact);
+        return;
+      }
+
+      const suggestion = findClosestSuggestion(val, q);
+      if (suggestion) {
+        pendingSuggestion = suggestion;
+        dymText.innerHTML = `Did you mean <b>${suggestion.name}</b> <span class="rarity-pill ${rarityClass(suggestion.rarity)}">${suggestion.rarity}</span>?`;
+        dymBox.classList.add("show");
+        return;
+      }
+
+      failRound(`"${val}" is not in the valid list.`);
+    }
+
+    submitBtn.addEventListener("click", handleSubmit);
+    guessInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        if (pendingSuggestion) {
+          acceptAnswer(pendingSuggestion);
+        } else if (!answered) {
+          handleSubmit();
+        } else {
+          nextBtn.click();
+        }
+      }
+    });
+
+    dymYes.addEventListener("click", () => {
+      if (pendingSuggestion) {
+        guessInput.value = pendingSuggestion.name;
+        acceptAnswer(pendingSuggestion);
+      }
+    });
+    dymNo.addEventListener("click", () => {
+      pendingSuggestion = null;
+      dymBox.classList.remove("show");
+      failRound("No matching answer confirmed.");
+    });
+
+    hintBtn.addEventListener("click", () => {
+      if (answered) return;
+      const q = DAILY_QUESTIONS[qIndex];
+      const counts = {};
+      for (const a of q.answers) counts[a.rarity] = (counts[a.rarity] || 0) + 1;
+      const parts = Object.entries(counts).map(([r, c]) => `<span class="rarity-pill ${rarityClass(r)}">${r}: ${c}</span>`);
+      revealCard.className = "reveal-card show";
+      revealCard.innerHTML = `<div style="font-size:13px; color:var(--muted);">Rarity pool: ${parts.join(" ")}</div>`;
+    });
+
+    skipBtn.addEventListener("click", () => {
+      if (answered) return;
+      failRound("Skipped question.");
+    });
+
+    function showEndScreen() {
+      stopTimer();
+      gameEl.style.display = "none";
+      endEl.classList.add("show");
+      endTitle.textContent = "Run Complete!";
+      finalSummary.textContent = `Final Score: ${score} pts • Best Streak: ${bestStreak}`;
+
+      endBreakdown.innerHTML = runLog.map((item, i) => `
+        <div class="summary-card">
+          <h4>Q${i + 1}: ${item.q}</h4>
+          <p>${item.ok
+            ? `Your pick: <b style="color:var(--text);">${item.picked}</b> <span class="rarity-pill ${rarityClass(item.rarity)}">${item.rarity}</span> (+${item.pts} pts)`
+            : `<span style="color:#fca5a5;">Missed (${item.reason})</span>`
+          }</p>
+          <p style="margin:0;">Ascendant examples: <b style="color:var(--rarity-ascendant);">${item.ascendants.slice(0, 5).join(", ") || "—"}</b></p>
+        </div>
+      `).join("");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (qIndex + 1 >= DAILY_QUESTIONS.length) {
+        showEndScreen();
+      } else {
+        qIndex += 1;
+        loadQuestion();
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      qIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      runLog = [];
+      historyChips.innerHTML = `<span style="color:var(--muted); font-size:13px;">No answers yet.</span>`;
+      endEl.classList.remove("show");
+      gameEl.style.display = "block";
+      loadQuestion();
+    });
+
+    loadQuestion();
+  </script>
+</body>
+</html>
+Displaying index-v3.html.
